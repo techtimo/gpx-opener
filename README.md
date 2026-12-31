@@ -1,6 +1,6 @@
 # GPX Fix
 
-Messenger wie Signal übergeben GPX-Dateien oft als `application/octet-stream` oder ganz ohne Typ,
+Messenger wie Signal übergeben GPX-Dateien oft als `application/octet-stream`, als XML oder ganz ohne Typ,
 sodass Karten-Apps nicht angeboten werden. GPX Fix nimmt die Datei an, prüft den Inhalt und reicht
 sie als `application/gpx+xml` weiter, ohne eigene Oberfläche und ohne Berechtigungen.
 
