@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">GPX Fix</string>
+    <string name="not_gpx">Das ist keine GPX-Datei.</string>
+    <string name="unreadable">Die Datei konnte nicht gelesen werden.</string>
+    <string name="copy_failed">Die GPX-Datei konnte nicht weitergegeben werden.</string>
+    <string name="file_name">Datei: %1$s</string>
+    <string name="file_type">Typ: %1$s</string>
+    <string name="type_unknown">unbekannt</string>
+    <string name="default_cleared">GPX Fix wurde als Standard-App entfernt.</string>
+    <string name="default_still_set">GPX Fix ist noch als Standard-App festgelegt.</string>
+    <string name="open_settings">„Standardmäßig öffnen“ anzeigen</string>
+    <string name="open_with">Öffnen mit</string>
+    <string name="no_apps">Keine passende App gefunden.</string>
+    <string name="open_failed">Die App konnte nicht gestartet werden.</string>
+</resources>
