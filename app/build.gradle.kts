@@ -14,8 +14,21 @@ android {
         versionName = "1.0"
     }
 
+    // Ohne KEYSTORE_FILE entsteht wie bisher ein unsigniertes Release-APK.
+    val keystore = providers.environmentVariable("KEYSTORE_FILE").orNull?.takeIf { it.isNotBlank() }
+    if (keystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("KEY_ALIAS").get()
+            // PKCS12, der keytool-Standard, kennt nur ein gemeinsames Passwort.
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
