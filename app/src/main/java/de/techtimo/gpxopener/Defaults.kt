@@ -1,5 +1,6 @@
 package de.techtimo.gpxopener
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ComponentName
@@ -42,14 +43,15 @@ fun Context.clearDefault(): DefaultState {
 }
 
 /** Öffnet „Standardmäßig öffnen“ der App [forPackage]; nur dort lässt sich eine fremde Zuordnung löschen. */
-fun Context.openDefaultSettings(forPackage: String = packageName) {
+@Suppress("DEPRECATION")
+fun Activity.openDefaultSettings(forPackage: String = packageName, requestCode: Int = -1) {
     val action =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS
         else Settings.ACTION_APPLICATION_DETAILS_SETTINGS
     val target = Uri.fromParts("package", forPackage, null)
     try {
-        startActivity(Intent(action, target))
+        startActivityForResult(Intent(action, target), requestCode)
     } catch (_: ActivityNotFoundException) {
-        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, target))
+        startActivityForResult(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, target), requestCode)
     }
 }

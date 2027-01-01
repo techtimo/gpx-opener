@@ -1,0 +1,3 @@
+• Steht beim Einrichten eine andere App oben, führt dich GPX Opener jetzt in drei Schritten zum Ziel und prüft jeden davon
+• Nach jedem Schritt geht es von selbst zurück zu GPX Opener
+• Eine feste Karten-App ist nicht mehr nötig: Du kannst bei jeder Datei neu wählen

@@ -50,7 +50,7 @@ class MainActivity : Activity() {
 
         // Beispieldatei vom Startbildschirm: Die Auswahl im Dialog ist getroffen, mehr war nicht gefragt.
         if (sourceUri()?.authority == "$packageName.files") {
-            lastSetupType = intent.type
+            onlyOnceType = intent.type
             finish()
             return
         }
@@ -257,8 +257,7 @@ class MainActivity : Activity() {
         private const val TAG = "GpxOpener"
         private const val KEY_CLEARED = "default_cleared"
 
-        /** Dateityp, für den zuletzt beim Einrichten GPX Opener gewählt wurde, mit oder ohne „Immer“. */
-        var lastSetupType: String? = null
-            private set
+        /** Dateityp, für den beim Einrichten GPX Opener gewählt wurde. Ob mit „Immer“, prüft StartActivity. */
+        var onlyOnceType: String? = null
     }
 }

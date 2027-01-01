@@ -57,6 +57,13 @@
                     android:src="@drawable/track" />
 
                 <LinearLayout
+                    android:id="@+id/hero_steps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:orientation="vertical" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
