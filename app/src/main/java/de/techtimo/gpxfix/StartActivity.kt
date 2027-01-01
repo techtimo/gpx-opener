@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -37,7 +38,6 @@ class StartActivity : Activity() {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
-        findViewById<Button>(R.id.fix_choose).setOnClickListener { openSample(UNKNOWN_MIME) }
         findViewById<Button>(R.id.fix_reset).setOnClickListener {
             if (clearDefault() == DefaultState.STILL_SET) openDefaultSettings()
             refresh()
@@ -53,20 +53,49 @@ class StartActivity : Activity() {
     }
 
     private fun refresh() {
-        val fixIsDefault = isDefault()
-        findViewById<TextView>(R.id.fix_status)
-            .setText(if (fixIsDefault) R.string.fix_always else R.string.fix_ask)
-        findViewById<View>(R.id.fix_choose).visibility = visibleIf(!fixIsDefault)
-        findViewById<View>(R.id.fix_reset).visibility = visibleIf(fixIsDefault)
+        refreshTypes()
+        findViewById<View>(R.id.fix_reset).visibility = visibleIf(isDefault())
         refreshMapApp()
     }
 
-    private fun refreshMapApp() {
-        val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/$SAMPLE_NAME"), GPX_MIME)
+    /** Android merkt sich „Immer“ je Dateityp, daher eine Zeile für jeden. */
+    private fun refreshTypes() {
+        val list = findViewById<ViewGroup>(R.id.fix_types)
+        list.removeAllViews()
+        for (mime in MISLABELED_TYPES) {
+            val chosen = handlerFor(mime).chosen
+            val row = layoutInflater.inflate(R.layout.type_row, list, false)
+            row.findViewById<TextView>(R.id.type).text = mime
+            row.findViewById<TextView>(R.id.state).text = when (chosen?.activityInfo?.packageName) {
+                null -> getString(R.string.type_ask)
+                packageName -> getString(R.string.type_fix)
+                else -> getString(R.string.type_other, chosen.loadLabel(packageManager))
+            }
+            row.setOnClickListener {
+                // Steht eine andere App auf „Immer“, käme kein Dialog. Erst dort zurücksetzen.
+                if (chosen == null || chosen.activityInfo.packageName == packageName) openSample(mime)
+                else openDefaultSettings(chosen.activityInfo.packageName)
+            }
+            list.addView(row)
+        }
+    }
+
+    private class Handler(val apps: List<ResolveInfo>, val chosen: ResolveInfo?)
+
+    /** [Handler.chosen] ist die App, die Android ohne Rückfrage öffnet, oder null, wenn es fragt. */
+    private fun handlerFor(mime: String): Handler {
+        val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/$SAMPLE_NAME"), mime)
         val apps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
         // Ohne „Immer“ liefert Android hier den Auswahldialog selbst, der nicht in der Liste steht.
         val chosen = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
             ?.takeIf { found -> apps.any { it.isSameAs(found) } }
+        return Handler(apps, chosen)
+    }
+
+    private fun refreshMapApp() {
+        val handler = handlerFor(GPX_MIME)
+        val apps = handler.apps
+        val chosen = handler.chosen
         val isOnlyApp = apps.size == 1
 
         findViewById<TextView>(R.id.map_status).text = when {
@@ -119,6 +148,15 @@ class StartActivity : Activity() {
     private fun visibleIf(condition: Boolean) = if (condition) View.VISIBLE else View.GONE
 
     private companion object {
+        /** Typen, mit denen Messenger GPX-Dateien melden. Muss zu den Filtern im Manifest passen. */
+        val MISLABELED_TYPES = listOf(
+            UNKNOWN_MIME,
+            "application/xml",
+            "text/xml",
+            "application/gpx",
+            "application/x-gpx+xml",
+        )
+
         const val TAG = "GpxFix"
         const val PRIVACY_URL = "https://github.com/techtimo/gpx-opener/blob/main/DATENSCHUTZ.md"
     }

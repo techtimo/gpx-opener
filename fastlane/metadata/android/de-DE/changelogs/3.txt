@@ -1,0 +1,2 @@
+• „Immer“ lässt sich jetzt für jeden Dateityp einzeln festlegen, auch für XML
+• Der Startbildschirm zeigt pro Typ, welche App die Datei öffnet

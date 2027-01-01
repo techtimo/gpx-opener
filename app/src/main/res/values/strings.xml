@@ -17,10 +17,11 @@
     <string name="start_intro">GPX Fix hilft, wenn Messenger wie Signal für GPX-Dateien keine Karten-App anbieten. Lege hier fest, was beim Öffnen passiert.</string>
     <string name="start_hint">Im Dialog von Android wählst du zwischen „Immer“ und „Nur einmal“.</string>
     <string name="fix_title">1. Dateien an GPX Fix übergeben</string>
-    <string name="fix_always">Immer: GPX Fix ist als Standard-App festgelegt.</string>
-    <string name="fix_ask">Android fragt, welche App die Datei öffnen soll. Wähle im Dialog GPX Fix.</string>
-    <string name="fix_choose">GPX Fix auswählen</string>
-    <string name="fix_reset">Wieder jedes Mal fragen</string>
+    <string name="fix_hint">Messenger melden GPX-Dateien mit verschiedenen Dateitypen, und Android merkt sich „Immer“ für jeden Typ einzeln. Tippe auf einen Typ und wähle GPX Fix.</string>
+    <string name="type_fix">Öffnet sich mit GPX Fix</string>
+    <string name="type_ask">Android fragt jedes Mal</string>
+    <string name="type_other">Öffnet sich mit %1$s. Tippen, um das in den Einstellungen zu ändern.</string>
+    <string name="fix_reset">Für alle Typen wieder fragen</string>
     <string name="map_title">2. Karten-App für GPX</string>
     <string name="map_always">Immer: GPX-Dateien öffnen sich mit %1$s.</string>
     <string name="map_only">GPX-Dateien öffnen sich mit %1$s, der einzigen passenden App.</string>
