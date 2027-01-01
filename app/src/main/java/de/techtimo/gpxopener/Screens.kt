@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 private const val KEY_SYSTEM_COLORS = "system_colors"
+private const val KEY_WARNED_MAP_APP = "warned_map_app"
 
 private val Context.settings: SharedPreferences
     get() = getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -25,6 +26,11 @@ val canUseSystemColors = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 var Context.useSystemColors: Boolean
     get() = canUseSystemColors && settings.getBoolean(KEY_SYSTEM_COLORS, false)
     set(value) = settings.edit().putBoolean(KEY_SYSTEM_COLORS, value).apply()
+
+/** Karten-App, auf deren „Immer“ schon hingewiesen wurde, damit der Hinweis nicht bei jeder Datei kommt. */
+var Context.warnedMapApp: String?
+    get() = settings.getString(KEY_WARNED_MAP_APP, null)
+    set(value) = settings.edit().putString(KEY_WARNED_MAP_APP, value).apply()
 
 /** Setzt ein Layout mit fester Kopfzeile (root) und Inhalt (scroll), der unter die Navigationsleiste scrollt. */
 fun Activity.setScreen(layout: Int) {

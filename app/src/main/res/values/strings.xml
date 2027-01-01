@@ -56,11 +56,15 @@
     <string name="state_other">Immer mit %1$s. In Android-Einstellungen ändern</string>
     <string name="types_reset">Wieder jedes Mal fragen</string>
     <string name="map_title">Karten-App</string>
-    <string name="map_ask">Jedes Mal wählen</string>
-    <string name="map_ask_hint">Tippen, um eine App fest einzustellen</string>
-    <string name="map_always">Öffnet GPX-Dateien immer</string>
+    <string name="map_ask">Auswahl bei jeder Datei</string>
+    <string name="map_ask_hint">Im Dialog von Android „Nur diesmal“ wählen</string>
+    <string name="map_always">Steht auf „Immer“, du wirst nicht gefragt</string>
+    <string name="map_restore">Auswahl wiederherstellen</string>
+    <string name="map_restore_hint">Dort „Standardeinstellungen löschen“ antippen</string>
+    <string name="map_fixed_title">%1$s steht auf „Immer“</string>
+    <string name="map_fixed_text">Für die Auswahl bei jeder Datei: Tippe ganz unten auf der Seite von %1$s auf „Standardeinstellungen löschen“.</string>
+    <string name="map_fixed_toast">%1$s öffnet GPX-Dateien immer. In GPX Opener kannst du das ändern.</string>
     <string name="map_only">Einzige passende App</string>
     <string name="map_none">Keine passende App gefunden</string>
     <string name="android_settings">In Android-Einstellungen ändern</string>
-    <string name="android_settings_hint">Standardeinstellungen löschen, um wieder jedes Mal zu wählen</string>
 </resources>

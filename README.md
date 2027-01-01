@@ -9,7 +9,8 @@ zeigt passende Apps zum Öffnen.
 
 Die App erscheint in „Öffnen mit“ und „Teilen“. Über das Launcher-Symbol öffnet sich ein
 Startbildschirm. Er zeigt, ob GPX Opener auf „Immer“ steht, führt Schritt für Schritt durch die Auswahldialoge
-von Android und prüft jeden Schritt. Eine feste Karten-App ist möglich, aber nicht nötig. Im Menü lassen sich ab Android 12 die Systemfarben einschalten.
+von Android und prüft jeden Schritt. Steht eine Karten-App auf „Immer“, weist er darauf hin, damit die Auswahl
+bei jeder Datei erhalten bleibt. Im Menü lassen sich ab Android 12 die Systemfarben einschalten.
 
 ## Bauen
 
