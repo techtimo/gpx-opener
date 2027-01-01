@@ -50,7 +50,7 @@ class MainActivity : Activity() {
 
         // Beispieldatei vom Startbildschirm: Die Auswahl im Dialog ist getroffen, mehr war nicht gefragt.
         if (sourceUri()?.authority == "$packageName.files") {
-            lastSetupType = intent.type
+            onlyOnceType = intent.type
             finish()
             return
         }
@@ -163,7 +163,42 @@ class MainActivity : Activity() {
 
     // endregion
 
+    /**
+     * Ein versehentliches „Immer“ für die Karten-App fällt sonst erst auf, wenn die Auswahl fehlt. Der Hinweis
+     * kommt einmal je App und bietet die Auswahl gleich an. Gibt zurück, ob er angezeigt wird.
+     */
+    private fun showFixedMapApp(uri: Uri): Boolean {
+        val map = candidatesFor(GPX_MIME)
+        val fixed = map.chosen?.takeUnless { map.isOnlyApp }
+        val name = fixed?.activityInfo?.packageName
+        if (name == null) warnedMapApp = null
+        if (fixed == null || name == null || name == warnedMapApp) return false
+
+        val label = fixed.loadLabel(packageManager)
+        setScreen(R.layout.not_gpx)
+        findViewById<TextView>(R.id.title).text = getString(R.string.map_fixed_title, label)
+        findViewById<View>(R.id.close).setOnClickListener { finish() }
+        findViewById<TextView>(R.id.apps_title).apply {
+            setText(R.string.map_fixed_open_with)
+            visibility = View.VISIBLE
+        }
+        val list = findViewById<ViewGroup>(R.id.apps)
+        for (app in map.apps.filter { it.activityInfo.exported }) {
+            addRow(list, app.loadLabel(packageManager), icon = app.loadIcon(packageManager)) {
+                warnedMapApp = name
+                val target = ComponentName(app.activityInfo.packageName, app.activityInfo.name)
+                startActivity(viewIntent(uri, GPX_MIME).setComponent(target))
+                finish()
+            }
+        }
+        showNotice(R.string.map_restore, R.string.map_restore_text, R.string.android_settings) {
+            openDefaultSettings(name)
+        }
+        return true
+    }
+
     private fun forward(uri: Uri) {
+        if (showFixedMapApp(uri)) return
         try {
             // Bewusst ohne Chooser, damit der System-Dialog "Immer" anbietet.
             startActivity(viewIntent(uri, GPX_MIME))
@@ -257,8 +292,7 @@ class MainActivity : Activity() {
         private const val TAG = "GpxOpener"
         private const val KEY_CLEARED = "default_cleared"
 
-        /** Dateityp, für den zuletzt beim Einrichten GPX Opener gewählt wurde, mit oder ohne „Immer“. */
-        var lastSetupType: String? = null
-            private set
+        /** Dateityp, für den beim Einrichten GPX Opener gewählt wurde. Ob mit „Immer“, prüft StartActivity. */
+        var onlyOnceType: String? = null
     }
 }

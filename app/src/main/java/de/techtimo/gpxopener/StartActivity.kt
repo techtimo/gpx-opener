@@ -3,10 +3,13 @@ package de.techtimo.gpxopener
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -30,7 +33,7 @@ class StartActivity : Activity() {
     /** Dateitypen, die für Nutzer dasselbe bedeuten. Android merkt sich „Immer“ trotzdem für jeden einzeln. */
     private class TypeGroup(val label: Int, val mimes: List<String>)
 
-    private class Handler(val apps: List<ResolveInfo>, val chosen: ResolveInfo?)
+    private val handler = Handler(Looper.getMainLooper())
 
     private class TypeState(val mime: String, val chosen: ResolveInfo?)
 
@@ -43,14 +46,20 @@ class StartActivity : Activity() {
     /** Auch nach der Rückkehr aus Dialog oder Einstellungen den aktuellen Stand zeigen. */
     override fun onResume() {
         super.onResume()
+        handler.removeCallbacksAndMessages(null)
         refresh()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun refresh() {
         val types = TYPE_GROUPS.associateWith { group ->
-            group.mimes.map { TypeState(it, handlerFor(it).chosen) }
+            group.mimes.map { TypeState(it, candidatesFor(it).chosen) }
         }
-        val map = handlerFor(GPX_MIME)
+        val map = candidatesFor(GPX_MIME)
         showHero(types.values.flatten(), map)
         showTypes(types)
         showMapApp(map)
@@ -58,62 +67,113 @@ class StartActivity : Activity() {
 
     // region Stand und nächster Schritt
 
-    private fun showHero(types: List<TypeState>, map: Handler) {
-        // Zeigt Android oben die zuletzt benutzte App, öffnet ein Tipp auf GPX Opener nur einmal und ohne
-        // „Immer“ anzubieten. Beim zweiten Mal steht meist GPX Opener oben. Android hält aber manchmal an
-        // einem alten Eintrag fest. Den ersetzt nur ein „Immer“ für die App, die oben steht.
-        val onlyOnce = types.firstOrNull { it.chosen == null && it.mime == MainActivity.lastSetupType }
-        val next = onlyOnce ?: types.firstOrNull { !it.isOurs }
+    /**
+     * Android stellt oft die zuletzt benutzte App mit „Immer“ nach oben und hält daran fest. GPX Opener
+     * lässt sich dann nur ohne „Immer“ öffnen. Der Umweg: der oberen App „Immer“ geben, das dort löschen
+     * und erst dann GPX Opener wählen. [app] ist bekannt, sobald sie auf „Immer“ stand.
+     */
+    private class Detour(val mime: String, val app: CharSequence?)
+
+    /** Leitet den Schritt aus dem ab, was Android gerade meldet, damit er auch nach Umwegen stimmt. */
+    private fun updateDetour(types: List<TypeState>) {
+        val onlyOnce = MainActivity.onlyOnceType
+        MainActivity.onlyOnceType = null
+        val blocked = types.firstOrNull { it.chosen != null && !it.isOurs }
+        detour = when {
+            blocked != null -> Detour(blocked.mime, blocked.chosen?.label)
+            onlyOnce != null && types.any { it.mime == onlyOnce && it.chosen == null } -> Detour(onlyOnce, null)
+            else -> detour?.takeIf { old -> types.any { it.mime == old.mime && it.chosen == null } }
+        }
+    }
+
+    private fun showHero(types: List<TypeState>, map: Candidates) {
+        updateDetour(types)
+        val next = types.firstOrNull { !it.isOurs }
         val done = types.count { it.isOurs }
-        val other = next?.chosen
+        val current = detour
+        val blocking = types.firstOrNull { it.mime == current?.mime }?.chosen
         val mapApp = map.chosen
 
+        showSteps(current, if (blocking != null) 1 else if (current?.app != null) 2 else 0)
         when {
             map.apps.isEmpty() -> hero(
                 getString(R.string.setup_no_map_title), getString(R.string.setup_no_map_text)
             )
-            next != null && other != null -> hero(
-                getString(R.string.setup_other_title, other.label),
-                getString(R.string.setup_other_text, other.label),
-                R.string.android_settings,
-            ) { openDefaultSettings(other.activityInfo.packageName) }
-            onlyOnce != null -> hero(
-                getString(R.string.setup_once_title), getString(R.string.setup_once_text), R.string.setup_continue
-            ) { chooseFor(onlyOnce.mime) }
+            current != null && blocking != null -> hero(
+                getString(R.string.step_clear_title),
+                getString(R.string.step_clear_text, blocking.label),
+                getString(R.string.step_clear_action, blocking.label),
+            ) { clearDefaultOf(blocking, current.mime) }
+            current != null && current.app != null -> hero(
+                getString(R.string.step_choose_title), null, getString(R.string.setup_continue)
+            ) { chooseFor(current.mime) }
+            current != null -> hero(
+                getString(R.string.step_top_title), getString(R.string.step_top_text), getString(R.string.setup_continue)
+            ) { chooseFor(current.mime) }
             next != null && done == 0 -> hero(
-                getString(R.string.setup_title), getString(R.string.setup_text), R.string.setup_action
+                getString(R.string.setup_title), getString(R.string.setup_text), getString(R.string.setup_action)
             ) { chooseFor(next.mime) }
             next != null -> hero(
                 getString(R.string.setup_progress_title, done, types.size),
                 getString(R.string.setup_progress_text),
-                R.string.setup_continue,
+                getString(R.string.setup_continue),
             ) { chooseFor(next.mime) }
-            mapApp == null -> hero(
-                getString(R.string.setup_map_title), getString(R.string.setup_map_text), R.string.map_choose
-            ) { openSample(GPX_MIME) }
+            mapApp != null && !map.isOnlyApp -> hero(
+                getString(R.string.map_fixed_title, mapApp.label),
+                getString(R.string.map_fixed_text, mapApp.label),
+                getString(R.string.step_clear_action, mapApp.label),
+            ) { clearDefaultOf(mapApp, GPX_MIME) }
             else -> hero(
                 getString(R.string.done_title),
-                getString(R.string.done_text, mapApp.label),
-                R.string.done_action,
+                if (mapApp == null) getString(R.string.done_text_ask) else getString(R.string.done_text, mapApp.label),
+                getString(R.string.done_action),
                 done = true,
             ) { openSample(GPX_MIME) }
         }
     }
 
+    private fun showSteps(detour: Detour?, current: Int) {
+        val list = findViewById<ViewGroup>(R.id.hero_steps)
+        list.removeAllViews()
+        list.visibility = visibleIf(detour != null)
+        if (detour == null) return
+        val labels = listOf(
+            detour.app?.let { getString(R.string.step_top_done, it) } ?: getString(R.string.step_top),
+            getString(R.string.step_clear),
+            getString(R.string.step_choose),
+        )
+        labels.forEachIndexed { index, label ->
+            val view = layoutInflater.inflate(R.layout.step, list, false) as TextView
+            val (icon, state) = when {
+                index < current -> R.drawable.ic_check to R.string.step_state_done
+                index == current -> R.drawable.ic_step_current to R.string.step_state_current
+                else -> R.drawable.ic_step_open to R.string.step_state_open
+            }
+            view.text = label
+            view.contentDescription = getString(state, label)
+            view.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+            if (index == current) view.setTypeface(view.typeface, Typeface.BOLD)
+            list.addView(view)
+        }
+    }
+
     private fun hero(
         title: String,
-        text: String,
-        action: Int = 0,
+        text: String?,
+        action: String? = null,
         done: Boolean = false,
         onClick: () -> Unit = {},
     ) {
-        findViewById<View>(R.id.hero_track).visibility = visibleIf(!done)
+        findViewById<View>(R.id.hero_track).visibility = visibleIf(!done && detour == null)
         findViewById<View>(R.id.hero_check).visibility = visibleIf(done)
         findViewById<TextView>(R.id.hero_title).text = title
-        findViewById<TextView>(R.id.hero_text).text = text
+        findViewById<TextView>(R.id.hero_text).apply {
+            this.text = text
+            visibility = visibleIf(text != null)
+        }
         findViewById<Button>(R.id.hero_action).apply {
-            visibility = visibleIf(action != 0)
-            if (action != 0) setText(action)
+            visibility = visibleIf(action != null)
+            this.text = action
             setOnClickListener { onClick() }
         }
     }
@@ -136,7 +196,7 @@ class StartActivity : Activity() {
                 // Steht eine andere App auf „Immer“, käme kein Dialog. Erst dort zurücksetzen.
                 other != null -> addRow(
                     list, label, getString(R.string.state_other, other.label), trailing = R.drawable.ic_external
-                ) { openDefaultSettings(other.activityInfo.packageName) }
+                ) { clearDefaultOf(other, next.mime) }
                 else -> addRow(
                     list,
                     label,
@@ -155,29 +215,27 @@ class StartActivity : Activity() {
         }
     }
 
-    private fun showMapApp(map: Handler) {
+    /** Gewollt ist die Auswahl bei jeder Datei. Eine App auf „Immer“ ist deshalb ein Hinweis wert. */
+    private fun showMapApp(map: Candidates) {
         val list = findViewById<ViewGroup>(R.id.map)
         list.removeAllViews()
         val chosen = map.chosen
         when {
             map.apps.isEmpty() -> addRow(list, getString(R.string.map_none))
             chosen == null -> addRow(
-                list, getString(R.string.map_choose), getString(R.string.state_ask), trailing = R.drawable.ic_chevron
-            ) { openSample(GPX_MIME) }
+                list, getString(R.string.map_ask), getString(R.string.map_ask_hint), trailing = R.drawable.ic_check
+            )
+            map.isOnlyApp -> addRow(
+                list, chosen.label, getString(R.string.map_only), icon = chosen.loadIcon(packageManager)
+            )
             else -> {
-                val isOnlyApp = map.apps.size == 1
+                addRow(list, chosen.label, getString(R.string.map_always), icon = chosen.loadIcon(packageManager))
                 addRow(
                     list,
-                    chosen.label,
-                    getString(if (isOnlyApp) R.string.map_only else R.string.map_always),
-                    icon = chosen.loadIcon(packageManager),
-                )
-                if (!isOnlyApp) addRow(
-                    list,
-                    getString(R.string.android_settings),
-                    getString(R.string.android_settings_hint),
+                    getString(R.string.map_restore),
+                    getString(R.string.map_restore_hint),
                     trailing = R.drawable.ic_external,
-                ) { openDefaultSettings(chosen.activityInfo.packageName) }
+                ) { clearDefaultOf(chosen, GPX_MIME) }
             }
         }
     }
@@ -203,20 +261,42 @@ class StartActivity : Activity() {
         }
     }
 
-    /** [Handler.chosen] ist die App, die Android ohne Rückfrage öffnet, oder null, wenn es fragt. */
-    private fun handlerFor(mime: String): Handler {
-        val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/${sampleName(mime)}"), mime)
-        val apps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        // Ohne „Immer“ liefert Android hier den Auswahldialog selbst, der nicht in der Liste steht.
-        val chosen = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            ?.takeIf { found -> apps.any { it.isSameAs(found) } }
-        return Handler(apps, chosen)
+    /**
+     * Im eigenen Task, damit MainActivity nach der Auswahl hierher zurückkehrt. Bekommt eine andere App
+     * „Immer“, öffnet sie die Beispieldatei. Dann geht es von selbst zurück zum nächsten Schritt.
+     */
+    private fun chooseFor(mime: String) {
+        openSample(mime, sameTask = true)
+        returnWhen { candidatesFor(mime).chosen.let { it != null && it.activityInfo.packageName != packageName } }
     }
 
-    private fun sampleName(mime: String) = if (mime == GPX_MIME) SAMPLE_NAME else SAMPLE_NAME_MISLABELED
+    private fun clearDefaultOf(app: ResolveInfo, mime: String) {
+        openDefaultSettings(app.activityInfo.packageName, REQUEST_STEP)
+        returnWhen { candidatesFor(mime).chosen == null }
+    }
 
-    /** Im eigenen Task, damit MainActivity nach der Auswahl hierher zurückkehrt. */
-    private fun chooseFor(mime: String) = openSample(mime, sameTask = true)
+    /** Prüft im Hintergrund, ob der Schritt erledigt ist, und schließt dann, was für ihn geöffnet wurde. */
+    private fun returnWhen(isDone: () -> Boolean) {
+        handler.removeCallbacksAndMessages(null)
+        val deadline = SystemClock.elapsedRealtime() + WATCH_MILLIS
+        handler.postDelayed(object : Runnable {
+            override fun run() {
+                if (isDone()) {
+                    // Die andere App erst starten lassen, sonst träfe es den Dialog von Android.
+                    handler.postDelayed({ finishActivity(REQUEST_STEP) }, SETTLE_MILLIS)
+                    // Hat sie inzwischen einen weiteren Bildschirm geöffnet, hilft nur, ihn aus dem Task zu räumen.
+                    handler.postDelayed({
+                        startActivity(
+                            Intent(this@StartActivity, StartActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        )
+                    }, 2 * SETTLE_MILLIS)
+                } else if (SystemClock.elapsedRealtime() < deadline) {
+                    handler.postDelayed(this, POLL_MILLIS)
+                }
+            }
+        }, POLL_MILLIS)
+    }
 
     private fun openSample(mime: String, sameTask: Boolean = false) {
         try {
@@ -226,8 +306,13 @@ class StartActivity : Activity() {
             val file = File(dir, sampleName(mime))
             file.writeText(SAMPLE_GPX)
             val intent = viewIntent(FileProvider.getUriForFile(this, "$packageName.files", file), mime)
-            if (sameTask) intent.removeFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
+            if (sameTask) {
+                intent.removeFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                @Suppress("DEPRECATION")
+                startActivityForResult(intent, REQUEST_STEP)
+            } else {
+                startActivity(intent)
+            }
         } catch (e: IOException) {
             Log.w(TAG, "Beispieldatei nicht geschrieben", e)
             Toast.makeText(this, R.string.copy_failed, Toast.LENGTH_LONG).show()
@@ -249,10 +334,6 @@ class StartActivity : Activity() {
 
     private val ResolveInfo.label: CharSequence get() = loadLabel(packageManager)
 
-    private fun ResolveInfo.isSameAs(other: ResolveInfo) =
-        activityInfo.packageName == other.activityInfo.packageName &&
-            activityInfo.name == other.activityInfo.name
-
     private companion object {
         /** Typen, mit denen Messenger GPX-Dateien melden. Muss zu den Filtern im Manifest passen. */
         val TYPE_GROUPS = listOf(
@@ -261,7 +342,14 @@ class StartActivity : Activity() {
             TypeGroup(R.string.type_special, listOf("application/gpx", "application/x-gpx+xml")),
         )
 
+        /** Überlebt eine Drehung, nicht aber das Ende der App. */
+        var detour: Detour? = null
+
         const val TAG = "GpxOpener"
+        const val REQUEST_STEP = 1
+        const val POLL_MILLIS = 300L
+        const val SETTLE_MILLIS = 700L
+        const val WATCH_MILLIS = 120_000L
         const val REPO_URL = "https://github.com/techtimo/gpx-opener"
     }
 }
