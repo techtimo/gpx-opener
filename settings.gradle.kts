@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "GPX Opener"
 include(":app")
+include(":stub")
