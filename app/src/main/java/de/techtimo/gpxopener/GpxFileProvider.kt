@@ -1,4 +1,4 @@
-package de.techtimo.gpxfix
+package de.techtimo.gpxopener
 
 import android.net.Uri
 import androidx.core.content.FileProvider

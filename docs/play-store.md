@@ -1,4 +1,4 @@
-# GPX Fix im Play Store
+# GPX Opener im Play Store
 
 Texte und Grafiken liegen in [`fastlane/metadata/android/de-DE`](../fastlane/metadata/android/de-DE).
 
@@ -6,7 +6,7 @@ Texte und Grafiken liegen in [`fastlane/metadata/android/de-DE`](../fastlane/met
 
 | Feld | Angabe |
 |---|---|
-| App-Name | GPX Fix |
+| App-Name | GPX Opener |
 | Standardsprache | Deutsch (de-DE) |
 | App oder Spiel | App |
 | Kostenlos oder kostenpflichtig | Kostenlos (später nicht mehr änderbar) |
@@ -48,16 +48,16 @@ Die App gibt es nur auf Deutsch, daher zunächst Deutschland, Österreich und di
 
 **Screenshots** (mindestens zwei) fehlen noch und müssen vom Gerät kommen:
 
-1. Startbildschirm, solange Android noch fragt
-2. Startbildschirm, nachdem eine Karten-App auf „Immer“ steht
-3. Hinweis „Das ist keine GPX-Datei“, etwa nach dem Teilen einer Datei mit unbekanntem Typ
+1. Startbildschirm vor dem Einrichten
+2. Startbildschirm mit „Alles eingerichtet“
+3. Hinweis „Keine GPX-Datei“, etwa nach dem Teilen einer Datei mit unbekanntem Typ
 
 ## 5. Geschlossener Test
 
 Private Entwicklerkonten, die nach dem 13. November 2023 angelegt wurden, brauchen mindestens 12 Tester,
 die 14 Tage am Stück angemeldet sind. Besser 15 bis 20 einladen. Einladung zum Anpassen:
 
-> Hallo! Ich bringe meine kleine App GPX Fix in den Play Store und brauche dafür Android-Tester. Sie
+> Hallo! Ich bringe meine kleine App GPX Opener in den Play Store und brauche dafür Android-Tester. Sie
 > öffnet GPX-Dateien aus Messengern direkt in der Karten-App.
 >
 > 1. Schick mir die E-Mail-Adresse deines Google-Kontos im Play Store.

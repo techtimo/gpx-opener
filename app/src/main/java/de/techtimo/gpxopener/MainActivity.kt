@@ -1,4 +1,4 @@
-package de.techtimo.gpxfix
+package de.techtimo.gpxopener
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -16,13 +16,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.MimeTypeMap
 import android.widget.Button
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -51,6 +48,12 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         defaultWasCleared = savedInstanceState?.getBoolean(KEY_CLEARED) ?: false
 
+        // Beispieldatei vom Startbildschirm: Die Auswahl im Dialog ist getroffen, mehr war nicht gefragt.
+        if (sourceUri()?.authority == "$packageName.files") {
+            finish()
+            return
+        }
+
         thread(name = "inspect") {
             val result = try {
                 process()
@@ -73,7 +76,7 @@ class MainActivity : Activity() {
     private fun show(result: Result) = when (result) {
         is Result.Gpx -> forward(result.uri)
         is Result.Other -> showNotGpx(result)
-        is Result.Failed -> showScreen(getString(result.message))
+        is Result.Failed -> showFailed(result.message)
     }
 
     // region Hintergrund-Thread
@@ -135,7 +138,7 @@ class MainActivity : Activity() {
         val mime = detectMime(head, root, name, MimeTypeMap.getSingleton()::getMimeTypeFromExtension)
         val typeLabel =
             if (mime == UNKNOWN_MIME) getString(R.string.type_unknown)
-            else "${contentResolver.getTypeInfo(mime).label} ($mime)"
+            else contentResolver.getTypeInfo(mime).label.toString()
 
         val apps = packageManager
             .queryIntentActivities(viewIntent(source, mime), PackageManager.MATCH_DEFAULT_ONLY)
@@ -183,49 +186,57 @@ class MainActivity : Activity() {
         val state = clearDefault()
         if (state == DefaultState.CLEARED) defaultWasCleared = true
 
-        showScreen(getString(R.string.not_gpx))
-        findViewById<TextView>(R.id.details).text = listOfNotNull(
-            file.name?.let { getString(R.string.file_name, it) },
-            getString(R.string.file_type, file.typeLabel),
-        ).joinToString("\n")
-
-        val status = findViewById<TextView>(R.id.default_status)
-        if (state == DefaultState.STILL_SET) {
-            status.setText(R.string.default_still_set)
-            status.visibility = View.VISIBLE
-            findViewById<Button>(R.id.settings).apply {
-                visibility = View.VISIBLE
-                setOnClickListener { openDefaultSettings() }
-            }
-        } else if (defaultWasCleared) {
-            status.setText(R.string.default_cleared)
-            status.visibility = View.VISIBLE
-        }
+        showScreen(R.string.not_gpx)
+        findViewById<View>(R.id.file).visibility = View.VISIBLE
+        findViewById<TextView>(R.id.file_name).text = file.name ?: getString(R.string.file_unnamed)
+        findViewById<TextView>(R.id.file_type).text = file.typeLabel
 
         findViewById<TextView>(R.id.apps_title).apply {
-            setText(if (file.apps.isEmpty()) R.string.no_apps else R.string.open_with)
+            setText(R.string.open_with)
             visibility = View.VISIBLE
         }
         val list = findViewById<ViewGroup>(R.id.apps)
-        for (app in file.apps) {
-            val row = layoutInflater.inflate(R.layout.app_row, list, false)
-            row.findViewById<ImageView>(R.id.icon).setImageDrawable(app.icon)
-            row.findViewById<TextView>(R.id.label).text = app.label
-            row.setOnClickListener { openWith(app, file) }
-            list.addView(row)
+        if (file.apps.isEmpty()) addRow(list, getString(R.string.no_apps))
+        for (app in file.apps) addRow(list, app.label, icon = app.icon) { openWith(app, file) }
+
+        if (state == DefaultState.STILL_SET) {
+            showNotice(R.string.still_set_title, R.string.still_set_text, R.string.android_settings) {
+                openDefaultSettings()
+            }
+        } else if (defaultWasCleared) {
+            showNotice(R.string.cleared_title, R.string.cleared_text, R.string.cleared_action) {
+                // CLEAR_TOP schließt Einstellungen, die dort noch offen sein können.
+                startActivity(
+                    Intent(this, StartActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
+                finish()
+            }
         }
     }
 
-    private fun showScreen(title: String) {
-        setContentView(R.layout.not_gpx)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
+    private fun showNotice(title: Int, text: Int, action: Int, onClick: () -> Unit) {
+        findViewById<View>(R.id.notice).visibility = View.VISIBLE
+        findViewById<TextView>(R.id.notice_title).setText(title)
+        findViewById<TextView>(R.id.notice_text).setText(text)
+        findViewById<Button>(R.id.notice_action).apply {
+            setText(action)
+            setOnClickListener { onClick() }
         }
-        findViewById<TextView>(R.id.title).text = title
+    }
+
+    private fun showFailed(message: Int) {
+        showScreen(R.string.failed)
+        findViewById<TextView>(R.id.message).apply {
+            setText(message)
+            visibility = View.VISIBLE
+        }
+    }
+
+    private fun showScreen(title: Int) {
+        setScreen(R.layout.not_gpx)
+        findViewById<TextView>(R.id.title).setText(title)
+        findViewById<View>(R.id.close).setOnClickListener { finish() }
     }
 
     private fun openWith(app: AppEntry, file: Result.Other) {
@@ -242,7 +253,7 @@ class MainActivity : Activity() {
     // endregion
 
     private companion object {
-        const val TAG = "GpxFix"
+        const val TAG = "GpxOpener"
         const val KEY_CLEARED = "default_cleared"
     }
 }

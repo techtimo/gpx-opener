@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Farbrollen der App. Die Werte kommen aus themes.xml: Grün oder die Systemfarben. -->
+    <attr name="appPrimary" format="color" />
+    <attr name="appOnPrimary" format="color" />
+    <attr name="appContainer" format="color" />
+    <attr name="appOnContainer" format="color" />
+    <attr name="appRow" format="color" />
+    <attr name="appOnSurface" format="color" />
+    <attr name="appOnSurfaceVariant" format="color" />
+    <attr name="appOutline" format="color" />
+    <attr name="appBadge" format="color" />
+</resources>

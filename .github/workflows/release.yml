@@ -72,15 +72,15 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           ./gradlew assembleRelease bundleRelease
-          mv app/build/outputs/apk/release/app-release.apk "gpx-fix-$TAG.apk"
-          mv app/build/outputs/bundle/release/app-release.aab "gpx-fix-$TAG.aab"
+          mv app/build/outputs/apk/release/app-release.apk "gpx-opener-$TAG.apk"
+          mv app/build/outputs/bundle/release/app-release.aab "gpx-opener-$TAG.aab"
 
       # Nur für die Play Console, daher nicht am öffentlichen Release.
       - name: App Bundle ablegen
         uses: actions/upload-artifact@v4
         with:
           name: play-store-bundle
-          path: gpx-fix-*.aab
+          path: gpx-opener-*.aab
           if-no-files-found: error
 
       # Legt auch den Tag an. Schlägt vorher etwas fehl, gibt es keinen Tag und der Lauf ist wiederholbar.
@@ -88,5 +88,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" "gpx-fix-$TAG.apk" \
-            --target "$GITHUB_SHA" --title "GPX Fix $TAG" --notes-file "$NOTES" --generate-notes
+          gh release create "$TAG" "gpx-opener-$TAG.apk" \
+            --target "$GITHUB_SHA" --title "GPX Opener $TAG" --notes-file "$NOTES" --generate-notes
