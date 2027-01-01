@@ -1,0 +1,2 @@
+• Einrichtung: GPX Opener führt dich jetzt auch dann zu „Immer“, wenn Android zuerst eine andere App vorschlägt
+• „Immer“ für unbekannte Dateitypen bleibt zuverlässiger erhalten
