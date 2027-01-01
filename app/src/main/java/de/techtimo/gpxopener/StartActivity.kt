@@ -60,7 +60,8 @@ class StartActivity : Activity() {
 
     private fun showHero(types: List<TypeState>, map: Handler) {
         // Zeigt Android oben die zuletzt benutzte App, öffnet ein Tipp auf GPX Opener nur einmal und ohne
-        // „Immer“ anzubieten. Beim zweiten Mal steht GPX Opener oben, daher bleibt dieser Typ an der Reihe.
+        // „Immer“ anzubieten. Beim zweiten Mal steht meist GPX Opener oben. Android hält aber manchmal an
+        // einem alten Eintrag fest. Den ersetzt nur ein „Immer“ für die App, die oben steht.
         val onlyOnce = types.firstOrNull { it.chosen == null && it.mime == MainActivity.lastSetupType }
         val next = onlyOnce ?: types.firstOrNull { !it.isOurs }
         val done = types.count { it.isOurs }

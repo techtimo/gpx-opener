@@ -28,7 +28,7 @@
     <string name="setup_progress_text">Android merkt sich jeden Typ einzeln. Wähle wieder „GPX Opener“ und „Immer“.</string>
     <string name="setup_continue">Weiter</string>
     <string name="setup_once_title">Noch einmal für „Immer“</string>
-    <string name="setup_once_text">Android hat GPX Opener nur dieses Mal geöffnet. Tippe auf „Weiter“: GPX Opener steht jetzt ganz oben, mit „Immer“ direkt darunter.</string>
+    <string name="setup_once_text">Android hat GPX Opener nur dieses Mal geöffnet. Tippe auf „Weiter“ und wähle „Immer“, wenn GPX Opener oben steht. Steht dort weiter eine andere App, wähle „Immer“ für sie. Danach hilft dir GPX Opener, das wieder zu löschen.</string>
     <string name="setup_other_title">%1$s öffnet einen der Dateitypen</string>
     <string name="setup_other_text">Lösche bei %1$s die Standardeinstellung und komm dann hierher zurück.</string>
     <string name="setup_map_title">Jetzt noch die Karten-App</string>
