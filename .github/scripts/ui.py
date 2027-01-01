@@ -17,6 +17,19 @@ def tap(*texts):
     print('NOT FOUND',texts); return False
 P='de.techtimo.gpxopener'
 start=lambda:(a('shell','input','keyevent','HOME'),time.sleep(1),a('shell','am','start','-n',f'{P}/.StartActivity'),time.sleep(1))
+
+for _ in range(60):
+    if a('shell','getprop','sys.boot_completed').strip()=='1' and 'package:' in a('shell','pm','path','android'): break
+    time.sleep(2)
+time.sleep(25)
+_a=a
+def a(*c,**k):
+    if c[0]=='install':
+        for _ in range(5):
+            if 'Success' in _a(*c): return
+            time.sleep(8)
+        return
+    return _a(*c,**k)
 a('install','app/build/outputs/apk/debug/app-debug.apk'); start(); shot('ohne-karten-app')
 import glob
 for f in glob.glob('stub/build/outputs/apk/*/debug/*.apk'): a('install',f)
