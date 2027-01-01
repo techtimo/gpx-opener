@@ -3,7 +3,6 @@ package de.techtimo.gpxopener
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.Typeface
 import android.net.Uri
@@ -35,8 +34,6 @@ class StartActivity : Activity() {
     private class TypeGroup(val label: Int, val mimes: List<String>)
 
     private val handler = Handler(Looper.getMainLooper())
-
-    private class Candidates(val apps: List<ResolveInfo>, val chosen: ResolveInfo?)
 
     private class TypeState(val mime: String, val chosen: ResolveInfo?)
 
@@ -121,9 +118,13 @@ class StartActivity : Activity() {
                 getString(R.string.setup_progress_text),
                 getString(R.string.setup_continue),
             ) { chooseFor(next.mime) }
+            mapApp != null && !map.isOnlyApp -> hero(
+                getString(R.string.map_fixed_title, mapApp.label),
+                getString(R.string.map_fixed_text, mapApp.label),
+                getString(R.string.step_clear_action, mapApp.label),
+            ) { clearDefaultOf(mapApp, GPX_MIME) }
             else -> hero(
                 getString(R.string.done_title),
-                // Keine feste Karten-App ist eine gültige Wahl: Mancher Track geht an die Uhr, mancher in die Karte.
                 if (mapApp == null) getString(R.string.done_text_ask) else getString(R.string.done_text, mapApp.label),
                 getString(R.string.done_action),
                 done = true,
@@ -214,6 +215,7 @@ class StartActivity : Activity() {
         }
     }
 
+    /** Gewollt ist die Auswahl bei jeder Datei. Eine App auf „Immer“ ist deshalb ein Hinweis wert. */
     private fun showMapApp(map: Candidates) {
         val list = findViewById<ViewGroup>(R.id.map)
         list.removeAllViews()
@@ -221,22 +223,19 @@ class StartActivity : Activity() {
         when {
             map.apps.isEmpty() -> addRow(list, getString(R.string.map_none))
             chosen == null -> addRow(
-                list, getString(R.string.map_ask), getString(R.string.map_ask_hint), trailing = R.drawable.ic_chevron
-            ) { openSample(GPX_MIME) }
+                list, getString(R.string.map_ask), getString(R.string.map_ask_hint), trailing = R.drawable.ic_check
+            )
+            map.isOnlyApp -> addRow(
+                list, chosen.label, getString(R.string.map_only), icon = chosen.loadIcon(packageManager)
+            )
             else -> {
-                val isOnlyApp = map.apps.size == 1
+                addRow(list, chosen.label, getString(R.string.map_always), icon = chosen.loadIcon(packageManager))
                 addRow(
                     list,
-                    chosen.label,
-                    getString(if (isOnlyApp) R.string.map_only else R.string.map_always),
-                    icon = chosen.loadIcon(packageManager),
-                )
-                if (!isOnlyApp) addRow(
-                    list,
-                    getString(R.string.android_settings),
-                    getString(R.string.android_settings_hint),
+                    getString(R.string.map_restore),
+                    getString(R.string.map_restore_hint),
                     trailing = R.drawable.ic_external,
-                ) { openDefaultSettings(chosen.activityInfo.packageName) }
+                ) { clearDefaultOf(chosen, GPX_MIME) }
             }
         }
     }
@@ -261,18 +260,6 @@ class StartActivity : Activity() {
             show()
         }
     }
-
-    /** [Candidates.chosen] ist die App, die Android ohne Rückfrage öffnet, oder null, wenn es fragt. */
-    private fun candidatesFor(mime: String): Candidates {
-        val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/${sampleName(mime)}"), mime)
-        val apps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        // Ohne „Immer“ liefert Android hier den Auswahldialog selbst, der nicht in der Liste steht.
-        val chosen = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            ?.takeIf { found -> apps.any { it.isSameAs(found) } }
-        return Candidates(apps, chosen)
-    }
-
-    private fun sampleName(mime: String) = if (mime == GPX_MIME) SAMPLE_NAME else SAMPLE_NAME_MISLABELED
 
     /**
      * Im eigenen Task, damit MainActivity nach der Auswahl hierher zurückkehrt. Bekommt eine andere App
@@ -346,10 +333,6 @@ class StartActivity : Activity() {
     private val TypeState.isOurs get() = chosen?.activityInfo?.packageName == packageName
 
     private val ResolveInfo.label: CharSequence get() = loadLabel(packageManager)
-
-    private fun ResolveInfo.isSameAs(other: ResolveInfo) =
-        activityInfo.packageName == other.activityInfo.packageName &&
-            activityInfo.name == other.activityInfo.name
 
     private companion object {
         /** Typen, mit denen Messenger GPX-Dateien melden. Muss zu den Filtern im Manifest passen. */

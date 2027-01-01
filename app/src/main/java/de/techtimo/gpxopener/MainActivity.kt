@@ -163,7 +163,20 @@ class MainActivity : Activity() {
 
     // endregion
 
+    /** Ein versehentliches „Immer“ für die Karten-App fällt sonst erst auf, wenn die Auswahl fehlt. */
+    private fun warnIfMapAppIsFixed() {
+        val map = candidatesFor(GPX_MIME)
+        val fixed = map.chosen?.takeUnless { map.isOnlyApp }
+        val name = fixed?.activityInfo?.packageName
+        if (name != null && name != warnedMapApp) {
+            val text = getString(R.string.map_fixed_toast, fixed.loadLabel(packageManager))
+            Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show()
+        }
+        if (name != warnedMapApp) warnedMapApp = name
+    }
+
     private fun forward(uri: Uri) {
+        warnIfMapAppIsFixed()
         try {
             // Bewusst ohne Chooser, damit der System-Dialog "Immer" anbietet.
             startActivity(viewIntent(uri, GPX_MIME))

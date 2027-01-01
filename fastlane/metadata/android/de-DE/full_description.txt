@@ -5,7 +5,7 @@ Manche Messenger geben GPX-Dateien mit einem falschen oder ganz ohne Dateityp we
 SO FUNKTIONIERT ES
 • Datei antippen und GPX Opener auswählen
 • GPX Opener erkennt den Track und übergibt ihn an deine Karten-App
-• Mit „Immer“ klappt das künftig ohne Nachfrage, mit „Nur einmal“ entscheidest du jedes Mal neu
+• Stelle GPX Opener auf „Immer“, und wähle bei jeder Datei neu, welche Karten-App sie bekommt
 
 Der Startbildschirm führt dich durch die Einrichtung und zeigt, was gerade eingestellt ist. Mit einer Beispieldatei kannst du alles ausprobieren und die Auswahl wieder zurücksetzen.
 
