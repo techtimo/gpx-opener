@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="${label}">
 <provider android:name="stub.P" android:authorities="${applicationId}.part" android:exported="true"/>
 <activity android:name="stub.A" android:exported="true"><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/>
-<data android:scheme="content" android:mimeType="application/gpx+xml"/><data android:mimeType="application/xml"/></intent-filter></activity>
+<data android:scheme="content" android:mimeType="application/gpx+xml"/><data android:mimeType="application/xml"/></intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="geo"/></intent-filter></activity>
 <activity android:name="stub.B" android:exported="true"><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/>
 <data android:scheme="content" android:host="*" android:pathPattern="${path}" android:mimeType="application/octet-stream"/></intent-filter></activity></application></manifest>

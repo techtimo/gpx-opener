@@ -44,9 +44,10 @@ for i in range(6):
     start()
     if not tap('Weiter','Einrichten'): break
     tap('GPX Opener'); tap(*ALW); time.sleep(1)
-start(); shot('fertig-mit-auswahl')
-tap('Mit Beispieldatei testen'); tap('Alpha Karten'); tap(*ALW); shot('aus-versehen-immer')
-msg(); shot('hinweis'); tap('Beta Karten'); shot('beta-geoeffnet'); msg(); shot('zweite-datei-direkt')
-start(); shot('warnung'); tap('Alpha Karten öffnen'); a('shell','input','swipe','500','1800','500','600'); tap(*CLR); time.sleep(3); shot('automatisch-zurueck')
-msg(); time.sleep(2); shot('wieder-auswahl'); tap('Beta Karten'); tap(*ALW); msg(); shot('hinweis-beta'); tap('In Android-Einstellungen ändern'); shot('hinweis-einstellungen')
+
+down=lambda:a('shell','input','swipe','500','1800','500','500')
+start(); shot('fertig'); down(); shot('fertig-unten'); tap('Mit Beispiel-Link testen'); shot('geo-dialog')
+tap('Alpha Karten'); tap(*ALW); shot('geo-immer'); start(); shot('warnung'); down(); shot('warnung-unten')
+a('shell','input','swipe','500','500','500','1800'); time.sleep(1); tap('Alpha Karten öffnen'); shot('einstellungen'); a('shell','input','swipe','500','1800','500','600'); tap(*CLR); time.sleep(3); shot('zurueck')
+a('shell','am','start','-a','android.intent.action.VIEW','-d','geo:0,0?q=Berlin'); shot('fremder-geo-link')
 print(a('logcat','-d','-s','AndroidRuntime:E','GpxOpener:V','PackageManager:I'))
