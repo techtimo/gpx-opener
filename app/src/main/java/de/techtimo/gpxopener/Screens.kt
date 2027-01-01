@@ -3,8 +3,10 @@ package de.techtimo.gpxopener
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -28,6 +30,8 @@ var Context.useSystemColors: Boolean
 fun Activity.setScreen(layout: Int) {
     if (useSystemColors) theme.applyStyle(R.style.SystemColors, true)
     setContentView(layout)
+    // MainActivity ist durchsichtig: Ohne Hintergrund schiene die App dahinter unter den Systemleisten durch.
+    window.setBackgroundDrawable(ColorDrawable(themeColor(android.R.attr.colorBackground)))
     val scroll = findViewById<View>(R.id.scroll)
     ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { view, insets ->
         val bars = insets.getInsets(
@@ -38,6 +42,9 @@ fun Activity.setScreen(layout: Int) {
         insets
     }
 }
+
+fun Context.themeColor(attribute: Int): Int =
+    TypedValue().also { theme.resolveAttribute(attribute, it, true) }.data
 
 /** Hängt eine Listenzeile an. Ohne [onClick] ist sie reine Anzeige. */
 fun Activity.addRow(

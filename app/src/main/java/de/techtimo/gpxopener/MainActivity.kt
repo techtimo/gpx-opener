@@ -205,7 +205,11 @@ class MainActivity : Activity() {
             }
         } else if (defaultWasCleared) {
             showNotice(R.string.cleared_title, R.string.cleared_text, R.string.cleared_action) {
-                startActivity(Intent(this, StartActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // CLEAR_TOP schließt Einstellungen, die dort noch offen sein können.
+                startActivity(
+                    Intent(this, StartActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                )
                 finish()
             }
         }

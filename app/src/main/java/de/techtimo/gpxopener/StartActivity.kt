@@ -8,7 +8,6 @@ import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -145,7 +144,7 @@ class StartActivity : Activity() {
                 if (clearDefault() == DefaultState.STILL_SET) openDefaultSettings()
                 refresh()
             }
-            reset.findViewById<TextView>(R.id.label).setTextColor(primaryColor())
+            reset.findViewById<TextView>(R.id.label).setTextColor(themeColor(R.attr.appPrimary))
         }
     }
 
@@ -236,9 +235,6 @@ class StartActivity : Activity() {
         }
         return true
     }
-
-    private fun primaryColor(): Int =
-        TypedValue().also { theme.resolveAttribute(R.attr.appPrimary, it, true) }.data
 
     private val TypeState.isOurs get() = chosen?.activityInfo?.packageName == packageName
 
