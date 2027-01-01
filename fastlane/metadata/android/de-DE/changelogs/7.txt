@@ -1,0 +1,1 @@
+• Neu: GPX Opener zeigt auch, ob eine Karten-App bei Standort-Links (geo:) auf „Immer“ steht, und hilft beim Zurücksetzen

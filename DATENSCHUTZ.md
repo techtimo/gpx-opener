@@ -30,7 +30,7 @@ durch Deinstallieren. Die Kopien sind nicht Teil von Android-Sicherungen.
 ## Installierte Apps
 
 Um passende Apps zum Öffnen anzuzeigen, fragt GPX Opener Android nach installierten Apps, die Dateien
-öffnen können. Diese Liste bleibt auf dem Gerät und wird nicht gespeichert.
+oder Standort-Links öffnen können. Diese Liste bleibt auf dem Gerät und wird nicht gespeichert.
 
 ## Google Play
 
