@@ -55,7 +55,7 @@
     <string name="state_partly">%1$d von %2$d eingerichtet</string>
     <string name="state_other">Immer mit %1$s. In Android-Einstellungen ändern</string>
     <string name="types_reset">Wieder jedes Mal fragen</string>
-    <string name="map_title">Karten-App</string>
+    <string name="map_title">Karten-App für GPX-Dateien</string>
     <string name="map_ask">Auswahl bei jeder Datei</string>
     <string name="map_ask_hint">Im Dialog von Android „Nur diesmal“ wählen</string>
     <string name="map_always">Steht auf „Immer“, du wirst nicht gefragt</string>
@@ -65,6 +65,11 @@
     <string name="map_fixed_text">Für die Auswahl bei jeder Datei: Tippe ganz unten auf der Seite von %1$s auf „Standardeinstellungen löschen“.</string>
     <string name="map_fixed_open_with">Diese Datei öffnen mit</string>
     <string name="map_restore_text">Damit Android wieder bei jeder Datei fragt: Tippe ganz unten auf der nächsten Seite auf „Standardeinstellungen löschen“.</string>
+    <string name="geo_title">Karten-App für Standort-Links</string>
+    <string name="geo_ask">Auswahl bei jedem Link</string>
+    <string name="geo_test">Mit Beispiel-Link testen</string>
+    <string name="geo_fixed_title">%1$s öffnet alle Standort-Links</string>
+    <string name="geo_fixed_text">Für die Auswahl bei jedem Link: Tippe ganz unten auf der Seite von %1$s auf „Standardeinstellungen löschen“.</string>
     <string name="map_only">Einzige passende App</string>
     <string name="map_none">Keine passende App gefunden</string>
     <string name="android_settings">In Android-Einstellungen ändern</string>

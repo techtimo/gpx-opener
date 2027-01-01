@@ -16,6 +16,11 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="content" android:mimeType="*/*" />
         </intent>
+        <!-- Karten-Apps für Standort-Links, deren „Immer“ der Startbildschirm anzeigt. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
     </queries>
 
     <application

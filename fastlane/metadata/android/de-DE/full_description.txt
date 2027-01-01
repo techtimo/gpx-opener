@@ -9,6 +9,9 @@ SO FUNKTIONIERT ES
 
 Der Startbildschirm führt dich durch die Einrichtung und zeigt, was gerade eingestellt ist. Mit einer Beispieldatei kannst du alles ausprobieren und die Auswahl wieder zurücksetzen.
 
+STANDORT-LINKS
+Öffnet eine Karten-App plötzlich jeden Standort-Link, weil du einmal „Immer“ getippt hast? GPX Opener zeigt dir, welche App das ist, und führt dich zum Zurücksetzen.
+
 KEINE GPX-DATEI?
 GPX Opener nennt dir den erkannten Dateityp und zeigt passende Apps zum Öffnen.
 

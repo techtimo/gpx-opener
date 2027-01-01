@@ -118,6 +118,14 @@
             <LinearLayout
                 android:id="@+id/map"
                 style="@style/Group" />
+
+            <TextView
+                style="@style/Text.Section"
+                android:text="@string/geo_title" />
+
+            <LinearLayout
+                android:id="@+id/geo"
+                style="@style/Group" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -60,9 +60,14 @@ class StartActivity : Activity() {
             group.mimes.map { TypeState(it, candidatesFor(it).chosen) }
         }
         val map = candidatesFor(GPX_MIME)
-        showHero(types.values.flatten(), map)
+        val geo = candidatesFor(geoIntent())
+        showHero(types.values.flatten(), map, geo)
         showTypes(types)
-        showMapApp(map)
+        showMapApp(R.id.map, map, R.string.map_ask) { candidatesFor(GPX_MIME) }
+        showMapApp(R.id.geo, geo, R.string.geo_ask) { candidatesFor(geoIntent()) }
+        if (geo.chosen == null && geo.apps.isNotEmpty()) addRow(
+            findViewById(R.id.geo), getString(R.string.geo_test), trailing = R.drawable.ic_chevron
+        ) { startActivity(geoIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     // region Stand und nächster Schritt
@@ -86,13 +91,14 @@ class StartActivity : Activity() {
         }
     }
 
-    private fun showHero(types: List<TypeState>, map: Candidates) {
+    private fun showHero(types: List<TypeState>, map: Candidates, geo: Candidates) {
         updateDetour(types)
         val next = types.firstOrNull { !it.isOurs }
         val done = types.count { it.isOurs }
         val current = detour
         val blocking = types.firstOrNull { it.mime == current?.mime }?.chosen
         val mapApp = map.chosen
+        val geoApp = geo.chosen
 
         showSteps(current, if (blocking != null) 1 else if (current?.app != null) 2 else 0)
         when {
@@ -103,7 +109,7 @@ class StartActivity : Activity() {
                 getString(R.string.step_clear_title),
                 getString(R.string.step_clear_text, blocking.label),
                 getString(R.string.step_clear_action, blocking.label),
-            ) { clearDefaultOf(blocking, current.mime) }
+            ) { clearDefaultOf(blocking) { candidatesFor(current.mime) } }
             current != null && current.app != null -> hero(
                 getString(R.string.step_choose_title), null, getString(R.string.setup_continue)
             ) { chooseFor(current.mime) }
@@ -122,7 +128,12 @@ class StartActivity : Activity() {
                 getString(R.string.map_fixed_title, mapApp.label),
                 getString(R.string.map_fixed_text, mapApp.label),
                 getString(R.string.step_clear_action, mapApp.label),
-            ) { clearDefaultOf(mapApp, GPX_MIME) }
+            ) { clearDefaultOf(mapApp) { candidatesFor(GPX_MIME) } }
+            geoApp != null && !geo.isOnlyApp -> hero(
+                getString(R.string.geo_fixed_title, geoApp.label),
+                getString(R.string.geo_fixed_text, geoApp.label),
+                getString(R.string.step_clear_action, geoApp.label),
+            ) { clearDefaultOf(geoApp) { candidatesFor(geoIntent()) } }
             else -> hero(
                 getString(R.string.done_title),
                 if (mapApp == null) getString(R.string.done_text_ask) else getString(R.string.done_text, mapApp.label),
@@ -196,7 +207,7 @@ class StartActivity : Activity() {
                 // Steht eine andere App auf „Immer“, käme kein Dialog. Erst dort zurücksetzen.
                 other != null -> addRow(
                     list, label, getString(R.string.state_other, other.label), trailing = R.drawable.ic_external
-                ) { clearDefaultOf(other, next.mime) }
+                ) { clearDefaultOf(other) { candidatesFor(next.mime) } }
                 else -> addRow(
                     list,
                     label,
@@ -215,15 +226,18 @@ class StartActivity : Activity() {
         }
     }
 
-    /** Gewollt ist die Auswahl bei jeder Datei. Eine App auf „Immer“ ist deshalb ein Hinweis wert. */
-    private fun showMapApp(map: Candidates) {
-        val list = findViewById<ViewGroup>(R.id.map)
+    /**
+     * Gewollt ist die Auswahl bei jeder Datei und jedem Link. Eine App auf „Immer“ ist deshalb ein Hinweis
+     * wert. [lookup] fragt den Stand neu ab, um das Löschen zu erkennen.
+     */
+    private fun showMapApp(listId: Int, map: Candidates, askLabel: Int, lookup: () -> Candidates) {
+        val list = findViewById<ViewGroup>(listId)
         list.removeAllViews()
         val chosen = map.chosen
         when {
             map.apps.isEmpty() -> addRow(list, getString(R.string.map_none))
             chosen == null -> addRow(
-                list, getString(R.string.map_ask), getString(R.string.map_ask_hint), trailing = R.drawable.ic_check
+                list, getString(askLabel), getString(R.string.map_ask_hint), trailing = R.drawable.ic_check
             )
             map.isOnlyApp -> addRow(
                 list, chosen.label, getString(R.string.map_only), icon = chosen.loadIcon(packageManager)
@@ -235,7 +249,7 @@ class StartActivity : Activity() {
                     getString(R.string.map_restore),
                     getString(R.string.map_restore_hint),
                     trailing = R.drawable.ic_external,
-                ) { clearDefaultOf(chosen, GPX_MIME) }
+                ) { clearDefaultOf(chosen, lookup) }
             }
         }
     }
@@ -270,9 +284,9 @@ class StartActivity : Activity() {
         returnWhen { candidatesFor(mime).chosen.let { it != null && it.activityInfo.packageName != packageName } }
     }
 
-    private fun clearDefaultOf(app: ResolveInfo, mime: String) {
+    private fun clearDefaultOf(app: ResolveInfo, lookup: () -> Candidates) {
         openDefaultSettings(app.activityInfo.packageName, REQUEST_STEP)
-        returnWhen { candidatesFor(mime).chosen == null }
+        returnWhen { lookup().chosen == null }
     }
 
     /** Prüft im Hintergrund, ob der Schritt erledigt ist, und schließt dann, was für ihn geöffnet wurde. */
