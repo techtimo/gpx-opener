@@ -32,8 +32,13 @@ class Candidates(val apps: List<ResolveInfo>, val chosen: ResolveInfo?) {
 
 fun sampleName(mime: String) = if (mime == GPX_MIME) SAMPLE_NAME else SAMPLE_NAME_MISLABELED
 
-fun Context.candidatesFor(mime: String): Candidates {
-    val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/${sampleName(mime)}"), mime)
+/** Standort-Link, wie ihn Messenger und Kalender verwenden. Zeigt auf die Zugspitze. */
+fun geoIntent(): Intent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:47.4211,10.9853?q=47.4211,10.9853(Zugspitze)"))
+
+fun Context.candidatesFor(mime: String): Candidates =
+    candidatesFor(viewIntent(Uri.parse("content://$packageName.files/gpx/${sampleName(mime)}"), mime))
+
+fun Context.candidatesFor(intent: Intent): Candidates {
     val apps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
     // Ohne „Immer“ liefert Android hier den Auswahldialog selbst, der nicht in der Liste steht.
     val chosen = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.takeIf { found ->
