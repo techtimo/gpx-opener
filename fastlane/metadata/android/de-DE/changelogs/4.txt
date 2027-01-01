@@ -1,0 +1,4 @@
+• Neuer Name: Aus GPX Fix wird GPX Opener
+• Neues Design mit Dunkelmodus und auf Wunsch den Systemfarben
+• Die Einrichtung führt dich Schritt für Schritt durch alle Dateitypen
+• Wichtig: GPX Opener wird als eigene App installiert. Bitte GPX Fix danach deinstallieren und GPX Opener neu einrichten.

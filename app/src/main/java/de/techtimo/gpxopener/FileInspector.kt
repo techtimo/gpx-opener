@@ -1,4 +1,4 @@
-package de.techtimo.gpxfix
+package de.techtimo.gpxopener
 
 import org.xmlpull.v1.XmlPullParser
 import java.io.InputStream

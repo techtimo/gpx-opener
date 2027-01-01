@@ -1,4 +1,4 @@
-package de.techtimo.gpxfix
+package de.techtimo.gpxopener
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -11,7 +11,7 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 
-private const val TAG = "GpxFix"
+private const val TAG = "GpxOpener"
 
 enum class DefaultState { NOT_SET, CLEARED, STILL_SET }
 
@@ -22,7 +22,7 @@ fun viewIntent(uri: Uri, mime: String): Intent = Intent(Intent.ACTION_VIEW)
     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     .apply { clipData = ClipData.newRawUri(null, uri) }
 
-/** Ob GPX Fix für mindestens einen Dateityp mit „Immer“ gewählt wurde. */
+/** Ob GPX Opener für mindestens einen Dateityp mit „Immer“ gewählt wurde. */
 @Suppress("DEPRECATION")
 fun Context.isDefault(): Boolean {
     val activities = mutableListOf<ComponentName>()

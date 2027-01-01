@@ -3,15 +3,15 @@ plugins {
 }
 
 android {
-    namespace = "de.techtimo.gpxfix"
+    namespace = "de.techtimo.gpxopener"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "de.techtimo.gpxfix"
+        applicationId = "de.techtimo.gpxopener"
         minSdk = 29
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // Ohne KEYSTORE_FILE entsteht wie bisher ein unsigniertes Release-APK.

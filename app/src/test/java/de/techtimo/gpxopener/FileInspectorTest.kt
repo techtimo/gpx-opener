@@ -1,4 +1,4 @@
-package de.techtimo.gpxfix
+package de.techtimo.gpxopener
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

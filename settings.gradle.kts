@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "GPX Fix"
+rootProject.name = "GPX Opener"
 include(":app")
