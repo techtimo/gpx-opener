@@ -40,17 +40,17 @@ In GitHub unter Settings → Secrets and variables → Actions anlegen:
 | `KEYSTORE_PASSWORD` | Passwort des Keystores |
 | `KEY_ALIAS` | `gpxfix` |
 
-Für jede Version `versionCode` und `versionName` in `app/build.gradle.kts` erhöhen, committen und
-einen passenden Tag pushen:
+Ein Release entsteht, sobald eine neue Version auf `main` landet. Dafür in einem Pull Request:
 
-```
-git tag v1.0
-git push origin v1.0
-```
+1. in `app/build.gradle.kts` `versionName` und `versionCode` erhöhen
+2. Versionshinweise unter `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` anlegen
+   (höchstens 500 Zeichen)
 
-Der Workflow testet, signiert und legt das Release als Entwurf an. Veröffentlicht wird es erst von
-Hand auf der Release-Seite. Das App Bundle (`.aab`) für Google Play liegt beim Workflow-Lauf unter
-„Artifacts“ als `play-store-bundle`.
+Nach dem Merge testet, baut und signiert der Workflow die App, legt den Tag an und **veröffentlicht das
+Release sofort**. Tags nicht von Hand setzen. Ohne neue Version wird nur gebaut und getestet.
+
+Ob die Voraussetzungen stimmen, prüft `.github/scripts/release-check.sh` schon im Pull Request. Das App
+Bundle (`.aab`) für Google Play liegt beim Workflow-Lauf unter „Artifacts“ als `play-store-bundle`.
 
 Texte, Grafiken und alle Angaben für die Play Console: [docs/play-store.md](docs/play-store.md)
 

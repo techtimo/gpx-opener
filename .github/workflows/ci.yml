@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -13,6 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Version und Release-Voraussetzungen prüfen
+        env:
+          LC_ALL: C.UTF-8
+        run: .github/scripts/release-check.sh
 
       - uses: actions/setup-java@v5
         with:

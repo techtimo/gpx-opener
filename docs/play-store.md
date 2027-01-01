@@ -72,5 +72,4 @@ Produktionszugriff danach.
 ## 6. Produktion
 
 Produktionszugriff beantragen, Release anlegen, `.aab` hochladen, Text aus `changelogs/` übernehmen und
-zur Prüfung einreichen. Für jeden weiteren Upload `versionCode` erhöhen und
-`changelogs/<versionCode>.txt` anlegen.
+zur Prüfung einreichen. Wie eine neue Version entsteht, steht in der [README](../README.md#veröffentlichen).
