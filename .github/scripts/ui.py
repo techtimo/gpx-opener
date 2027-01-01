@@ -26,19 +26,15 @@ def msg(uri='content://stub.alpha.part/part/1'): a('shell','input','keyevent','H
 
 ONCE=('Nur diesmal','Just once'); ALW=('Immer','Always'); CLR=('Standardeinstellungen löschen','Clear default preferences')
 time.sleep(5)
-start(); shot('start')
-# Android merkt sich Alpha als zuletzt benutzt
-msg(); time.sleep(2); tap('Alpha Karten'); tap(*ONCE); msg(); tap(*ALW); msg('content://stub.alpha.part/part/tour.gpx'); shot('vorher-messenger'); a('shell','input','keyevent','BACK')
-start(); shot('status'); tap('Unbekannter Dateityp'); shot('dialog-alpha-oben'); tap('GPX Opener'); shot('S1')
-if tap('Weiter'): shot('S1-dialog'); tap(*ALW); time.sleep(3); shot('S2-automatisch-zurueck')
-if tap('Alpha Karten öffnen'): shot('S2-einstellungen'); a('shell','input','swipe','500','1800','500','600'); tap(*CLR); time.sleep(3); shot('S3-automatisch-zurueck')
-if tap('Weiter'): shot('S3-dialog'); tap('GPX Opener'); tap(*ALW); shot('S3-fertig')
-# XML: App ohne Zwischenschritt, Immer direkt an Alpha
+
 for i in range(6):
-    if not tap('Weiter'): break
-    if i==0: tap('Alpha Karten'); tap(*ALW); time.sleep(3); shot('X-alpha-immer'); tap('Alpha Karten öffnen'); time.sleep(1); tap(*CLR); time.sleep(3); shot('X-geloescht'); tap('Weiter')
+    start()
+    if not tap('Weiter','Einrichten'): break
     tap('GPX Opener'); tap(*ALW); time.sleep(1)
-shot('alles-fertig'); tap('Mit Beispieldatei testen'); shot('karten-auswahl'); a('shell','input','keyevent','BACK')
-msg(); time.sleep(2); shot('messenger-danach'); a('shell','input','keyevent','BACK'); start(); shot('status-ende')
-a('shell','cmd','uimode','night','yes'); start(); shot('dunkel')
+start(); shot('fertig-mit-auswahl')
+tap('Mit Beispieldatei testen'); tap('Alpha Karten'); tap(*ALW); shot('aus-versehen-immer')
+msg(); time.sleep(1); open('shots/90-hinweis.png','wb').write(sp.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+msg(); time.sleep(6); shot('zweite-datei-ohne-hinweis')
+start(); shot('warnung'); tap('Alpha Karten öffnen'); a('shell','input','swipe','500','1800','500','600'); tap(*CLR); time.sleep(3); shot('automatisch-zurueck')
+msg(); shot('wieder-auswahl')
 print(a('logcat','-d','-s','AndroidRuntime:E','GpxOpener:V','PackageManager:I'))
