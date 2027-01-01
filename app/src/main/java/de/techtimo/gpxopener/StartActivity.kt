@@ -59,7 +59,10 @@ class StartActivity : Activity() {
     // region Stand und nächster Schritt
 
     private fun showHero(types: List<TypeState>, map: Handler) {
-        val next = types.firstOrNull { !it.isOurs }
+        // Zeigt Android oben die zuletzt benutzte App, öffnet ein Tipp auf GPX Opener nur einmal und ohne
+        // „Immer“ anzubieten. Beim zweiten Mal steht GPX Opener oben, daher bleibt dieser Typ an der Reihe.
+        val onlyOnce = types.firstOrNull { it.chosen == null && it.mime == MainActivity.lastSetupType }
+        val next = onlyOnce ?: types.firstOrNull { !it.isOurs }
         val done = types.count { it.isOurs }
         val other = next?.chosen
         val mapApp = map.chosen
@@ -73,6 +76,9 @@ class StartActivity : Activity() {
                 getString(R.string.setup_other_text, other.label),
                 R.string.android_settings,
             ) { openDefaultSettings(other.activityInfo.packageName) }
+            onlyOnce != null -> hero(
+                getString(R.string.setup_once_title), getString(R.string.setup_once_text), R.string.setup_continue
+            ) { chooseFor(onlyOnce.mime) }
             next != null && done == 0 -> hero(
                 getString(R.string.setup_title), getString(R.string.setup_text), R.string.setup_action
             ) { chooseFor(next.mime) }
@@ -198,13 +204,15 @@ class StartActivity : Activity() {
 
     /** [Handler.chosen] ist die App, die Android ohne Rückfrage öffnet, oder null, wenn es fragt. */
     private fun handlerFor(mime: String): Handler {
-        val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/$SAMPLE_NAME"), mime)
+        val intent = viewIntent(Uri.parse("content://$packageName.files/gpx/${sampleName(mime)}"), mime)
         val apps = packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
         // Ohne „Immer“ liefert Android hier den Auswahldialog selbst, der nicht in der Liste steht.
         val chosen = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
             ?.takeIf { found -> apps.any { it.isSameAs(found) } }
         return Handler(apps, chosen)
     }
+
+    private fun sampleName(mime: String) = if (mime == GPX_MIME) SAMPLE_NAME else SAMPLE_NAME_MISLABELED
 
     /** Im eigenen Task, damit MainActivity nach der Auswahl hierher zurückkehrt. */
     private fun chooseFor(mime: String) = openSample(mime, sameTask = true)
@@ -214,7 +222,7 @@ class StartActivity : Activity() {
             // Neuer Ordner je Aufruf: MainActivity räumt Ordner auf, die älter als einen Tag sind.
             val dir = File(File(cacheDir, "gpx"), UUID.randomUUID().toString())
             if (!dir.mkdirs()) throw IOException("Ordner nicht angelegt: $dir")
-            val file = File(dir, SAMPLE_NAME)
+            val file = File(dir, sampleName(mime))
             file.writeText(SAMPLE_GPX)
             val intent = viewIntent(FileProvider.getUriForFile(this, "$packageName.files", file), mime)
             if (sameTask) intent.removeFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
