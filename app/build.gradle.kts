@@ -10,8 +10,8 @@ android {
         applicationId = "de.techtimo.gpxfix"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Ohne KEYSTORE_FILE entsteht wie bisher ein unsigniertes Release-APK.
