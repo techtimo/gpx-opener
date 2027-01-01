@@ -49,21 +49,20 @@
             android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
         <TextView
-            android:id="@+id/fix_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:paddingHorizontal="24dp"
+            android:text="@string/fix_hint"
             android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
             android:textColor="?android:attr/textColorSecondary" />
 
-        <Button
-            android:id="@+id/fix_choose"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/fix_types"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:text="@string/fix_choose" />
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
 
         <Button
             android:id="@+id/fix_reset"
