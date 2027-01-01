@@ -72,7 +72,6 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/group</item>
-        <item name="android:clipToOutline">true</item>
         <item name="android:divider">@drawable/group_gap</item>
         <item name="android:orientation">vertical</item>
         <item name="android:showDividers">middle</item>

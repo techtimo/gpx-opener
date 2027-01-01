@@ -63,6 +63,8 @@ fun Activity.addRow(
         visibility = visibleIf(trailing != 0)
     }
     if (onClick != null) row.setOnClickListener { onClick() }
+    // Rundet die äußeren Ecken der Liste. Als XML-Attribut gibt es das erst ab Android 12.
+    list.clipToOutline = true
     list.addView(row)
     return row
 }
