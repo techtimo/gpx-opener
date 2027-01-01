@@ -2,6 +2,7 @@ package de.techtimo.gpxfix
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.net.Uri
@@ -42,6 +43,7 @@ class StartActivity : Activity() {
             refresh()
         }
         findViewById<Button>(R.id.map_choose).setOnClickListener { openSample(GPX_MIME) }
+        findViewById<Button>(R.id.privacy).setOnClickListener { openPrivacyPolicy() }
     }
 
     /** Auch nach der Rückkehr aus Dialog oder Einstellungen den aktuellen Stand zeigen. */
@@ -102,6 +104,14 @@ class StartActivity : Activity() {
         }
     }
 
+    private fun openPrivacyPolicy() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, PRIVACY_URL, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun ResolveInfo.isSameAs(other: ResolveInfo) =
         activityInfo.packageName == other.activityInfo.packageName &&
             activityInfo.name == other.activityInfo.name
@@ -110,5 +120,6 @@ class StartActivity : Activity() {
 
     private companion object {
         const val TAG = "GpxFix"
+        const val PRIVACY_URL = "https://github.com/techtimo/gpx-opener/blob/main/DATENSCHUTZ.md"
     }
 }

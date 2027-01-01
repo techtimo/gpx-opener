@@ -1,0 +1,20 @@
+Du bekommst per Messenger eine GPX-Datei, aber deine Karten-App taucht beim Öffnen nicht auf? GPX Fix behebt das.
+
+Manche Messenger geben GPX-Dateien mit einem falschen oder ganz ohne Dateityp weiter. Android weiß dann nicht, dass es sich um einen Track handelt, und bietet keine Karten-App an. GPX Fix prüft den Inhalt der Datei und reicht sie mit dem richtigen Typ weiter.
+
+SO FUNKTIONIERT ES
+• Datei antippen und GPX Fix auswählen
+• GPX Fix erkennt den Track und übergibt ihn an deine Karten-App
+• Mit „Immer“ klappt das künftig ohne Nachfrage, mit „Nur einmal“ entscheidest du jedes Mal neu
+
+Der Startbildschirm zeigt dir, was gerade eingestellt ist. Mit einer Beispieldatei kannst du alles ausprobieren und die Auswahl wieder zurücksetzen.
+
+KEINE GPX-DATEI?
+GPX Fix nennt dir den erkannten Dateityp und zeigt passende Apps zum Öffnen.
+
+PRIVAT
+• Keine Berechtigungen, kein Internetzugriff
+• Keine Werbung, kein Tracking, kein Konto
+• Quelloffen: github.com/techtimo/gpx-opener
+
+GPX Fix zeigt selbst keine Karten an. Du brauchst eine Karten- oder Navigations-App, die GPX-Dateien öffnen kann.

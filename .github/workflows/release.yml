@@ -1,15 +1,52 @@
 name: Release
 
+# Läuft bei jeder Änderung auf main. Veröffentlicht wird nur, wenn versionName neu ist.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
-  contents: write
+  contents: read
+
+# Nie zwei Releases gleichzeitig, und ein laufendes nicht abbrechen.
+concurrency:
+  group: release
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      tag: ${{ steps.check.outputs.tag }}
+      notes: ${{ steps.check.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Version und Release-Voraussetzungen prüfen
+        id: check
+        env:
+          LC_ALL: C.UTF-8
+        run: .github/scripts/release-check.sh
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Testen und unsigniert bauen
+        run: ./gradlew testDebugUnitTest lintRelease assembleRelease bundleRelease
+
+  release:
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      NOTES: ${{ needs.check.outputs.notes }}
     steps:
       - uses: actions/checkout@v5
 
@@ -17,17 +54,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Tag gegen versionName prüfen
-        run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME passt nicht zu versionName $version"
-            exit 1
-          fi
-
-      - name: Testen
-        run: ./gradlew testDebugUnitTest lintRelease
 
       - name: Keystore bereitstellen
         env:
@@ -39,18 +65,28 @@ jobs:
           fi
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
 
-      - name: Signiertes APK bauen
+      - name: Signiertes APK und App Bundle bauen
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          ./gradlew assembleRelease
-          mv app/build/outputs/apk/release/app-release.apk "gpx-fix-$GITHUB_REF_NAME.apk"
+          ./gradlew assembleRelease bundleRelease
+          mv app/build/outputs/apk/release/app-release.apk "gpx-fix-$TAG.apk"
+          mv app/build/outputs/bundle/release/app-release.aab "gpx-fix-$TAG.aab"
 
-      - name: Release-Entwurf anlegen
+      # Nur für die Play Console, daher nicht am öffentlichen Release.
+      - name: App Bundle ablegen
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-store-bundle
+          path: gpx-fix-*.aab
+          if-no-files-found: error
+
+      # Legt auch den Tag an. Schlägt vorher etwas fehl, gibt es keinen Tag und der Lauf ist wiederholbar.
+      - name: Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "gpx-fix-$GITHUB_REF_NAME.apk" \
-            --draft --verify-tag --title "GPX Fix $GITHUB_REF_NAME" --generate-notes
+          gh release create "$TAG" "gpx-fix-$TAG.apk" \
+            --target "$GITHUB_SHA" --title "GPX Fix $TAG" --notes-file "$NOTES" --generate-notes

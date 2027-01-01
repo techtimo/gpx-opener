@@ -1,0 +1,2 @@
+• Neuer Startbildschirm: zeigt, womit GPX-Dateien geöffnet werden
+• „Immer“ oder „Nur einmal“ mit einer Beispieldatei festlegen und zurücksetzen
