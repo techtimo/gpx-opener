@@ -5,14 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
-import android.provider.Settings
 import android.util.Log
 import android.util.Xml
 import android.view.View
@@ -32,8 +29,6 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
-
-    private enum class DefaultState { NOT_SET, CLEARED, STILL_SET }
 
     private class AppEntry(val component: ComponentName, val label: CharSequence, val icon: Drawable)
 
@@ -164,13 +159,6 @@ class MainActivity : Activity() {
 
     // endregion
 
-    private fun viewIntent(uri: Uri, mime: String) = Intent(Intent.ACTION_VIEW)
-        .setDataAndType(uri, mime)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        // Eigener Task, sonst erbt die Ziel-App unser excludeFromRecents.
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        .apply { clipData = ClipData.newRawUri(null, uri) }
-
     private fun forward(uri: Uri) {
         try {
             // Bewusst ohne Chooser, damit der System-Dialog "Immer" anbietet.
@@ -248,36 +236,6 @@ class MainActivity : Activity() {
             // App inzwischen deinstalliert oder Leserecht nicht übertragbar.
             Log.w(TAG, "Start fehlgeschlagen", e)
             Toast.makeText(this, R.string.open_failed, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun clearDefault(): DefaultState {
-        if (!isDefault()) return DefaultState.NOT_SET
-        try {
-            packageManager.clearPackagePreferredActivities(packageName)
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "Standard-Zuordnung nicht löschbar", e)
-        }
-        return if (isDefault()) DefaultState.STILL_SET else DefaultState.CLEARED
-    }
-
-    @Suppress("DEPRECATION")
-    private fun isDefault(): Boolean {
-        val activities = mutableListOf<ComponentName>()
-        packageManager.getPreferredActivities(mutableListOf<IntentFilter>(), activities, packageName)
-        return activities.isNotEmpty()
-    }
-
-    private fun openDefaultSettings() {
-        val action =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS
-            else Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-        val target = Uri.fromParts("package", packageName, null)
-        try {
-            startActivity(Intent(action, target))
-        } catch (_: ActivityNotFoundException) {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, target))
         }
     }
 

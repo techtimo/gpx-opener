@@ -21,6 +21,8 @@ class FileInspectorTest {
 
     @Test fun plainGpx() = assertEquals("gpx", root(gpx))
 
+    @Test fun sampleIsGpx() = assertEquals("gpx", root(SAMPLE_GPX))
+
     @Test fun declarationCommentsAndDoctype() = assertEquals(
         "gpx",
         root("""<?xml version="1.0" encoding="UTF-8"?><!-- <kml> --><!DOCTYPE gpx>

@@ -26,6 +26,18 @@
         android:theme="@style/Theme.GpxFix"
         tools:ignore="DataExtractionRules">
 
+        <!-- Eigene taskAffinity, damit weitergereichte Dateien nicht im Task des Startbildschirms landen. -->
+        <activity
+            android:name=".StartActivity"
+            android:exported="true"
+            android:taskAffinity="${applicationId}.start"
+            android:theme="@style/Theme.GpxFix.Start">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!--
             application/gpx+xml ist absichtlich nicht dabei: Sonst würde sich die App
             beim Weiterreichen selbst anbieten.
