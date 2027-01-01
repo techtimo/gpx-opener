@@ -2,12 +2,14 @@
 
 Messenger wie Signal übergeben GPX-Dateien oft als `application/octet-stream`, als XML oder ganz ohne Typ,
 sodass Karten-Apps nicht angeboten werden. GPX Fix nimmt die Datei an, prüft den Inhalt und reicht
-sie als `application/gpx+xml` weiter, ohne eigene Oberfläche und ohne Berechtigungen.
+sie als `application/gpx+xml` weiter, ohne Zwischenschritt und ohne Berechtigungen.
 
 Ist die Datei kein GPX, löscht die App ihre eigene „Immer“-Zuordnung, nennt den erkannten Typ und
 zeigt passende Apps zum Öffnen.
 
-Die App hat kein Launcher-Symbol. Sie erscheint nur in „Öffnen mit“ und „Teilen“.
+Die App erscheint in „Öffnen mit“ und „Teilen“. Über das Launcher-Symbol öffnet sich ein
+Startbildschirm. Er zeigt, ob GPX Fix und eine Karten-App auf „Immer“ stehen, und führt zum
+Auswahldialog von Android oder zu den Einstellungen, in denen sich die Wahl zurücksetzen lässt.
 
 ## Bauen
 
