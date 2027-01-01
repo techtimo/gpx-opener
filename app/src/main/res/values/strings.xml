@@ -63,7 +63,8 @@
     <string name="map_restore_hint">Dort „Standardeinstellungen löschen“ antippen</string>
     <string name="map_fixed_title">%1$s steht auf „Immer“</string>
     <string name="map_fixed_text">Für die Auswahl bei jeder Datei: Tippe ganz unten auf der Seite von %1$s auf „Standardeinstellungen löschen“.</string>
-    <string name="map_fixed_toast">%1$s öffnet GPX-Dateien immer. In GPX Opener kannst du das ändern.</string>
+    <string name="map_fixed_open_with">Diese Datei öffnen mit</string>
+    <string name="map_restore_text">Damit Android wieder bei jeder Datei fragt: Tippe ganz unten auf der nächsten Seite auf „Standardeinstellungen löschen“.</string>
     <string name="map_only">Einzige passende App</string>
     <string name="map_none">Keine passende App gefunden</string>
     <string name="android_settings">In Android-Einstellungen ändern</string>
