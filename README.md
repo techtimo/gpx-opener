@@ -49,7 +49,14 @@ git push origin v1.0
 ```
 
 Der Workflow testet, signiert und legt das Release als Entwurf an. Veröffentlicht wird es erst von
-Hand auf der Release-Seite.
+Hand auf der Release-Seite. Das App Bundle (`.aab`) für Google Play liegt beim Workflow-Lauf unter
+„Artifacts“ als `play-store-bundle`.
+
+Texte, Grafiken und alle Angaben für die Play Console: [docs/play-store.md](docs/play-store.md)
+
+## Datenschutz
+
+[Datenschutzerklärung](DATENSCHUTZ.md)
 
 ## Lizenz
 

@@ -29,4 +29,5 @@
     <string name="map_choose">Karten-App auswählen</string>
     <string name="map_test">Mit Beispieldatei testen</string>
     <string name="map_settings">Einstellungen von %1$s öffnen</string>
+    <string name="privacy">Datenschutzerklärung</string>
 </resources>
